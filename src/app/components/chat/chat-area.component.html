@@ -1,0 +1,300 @@
+<div class="ca clay-lg">
+  <div class="ca-head">
+    <button class="ca-menu-btn" (click)="chatService.openSidebar()" type="button" aria-label="Open rooms">Menu</button>
+
+    <div class="ca-head-av-wrap">
+      <div class="ca-head-av" [class.group]="room?.type === 'GROUP'" [style.background]="headerAvatarColor()">
+        @if (headerAvatarUrl()) {
+          <img [src]="headerAvatarUrl()" [alt]="headerName()" />
+        } @else {
+          {{ headerInitial() }}
+        }
+        @if (room?.type === 'DM' && isOtherOnline()) {
+          <span class="ca-head-av-dot"></span>
+        }
+      </div>
+    </div>
+
+    <div class="ca-head-body">
+      <div class="ca-head-title">{{ headerName() }}</div>
+      <div class="ca-head-sub" [class.online]="isOtherOnline()">
+        @if (typingNames().length > 0) {
+          <span class="typing">{{ typingNames()[0] }} is typing...</span>
+        } @else if (room?.type === 'DM') {
+          {{ isOtherOnline() ? 'Online' : (otherMember()?.lastSeenAt ? 'Last seen ' + (otherMember()?.lastSeenAt | date:'short') : 'Offline') }}
+        } @else {
+          {{ roomMembers().length }} members
+        }
+      </div>
+    </div>
+
+    <div class="ca-head-actions">
+      <button class="ca-action-btn text" (click)="showSearch.update(v=>!v)" [class.active]="showSearch()" type="button">Search</button>
+      <button class="ca-action-btn text" (click)="toggleInfoPanel()" [class.active]="showInfoPanel()" type="button">Details</button>
+    </div>
+  </div>
+
+  @if (showSearch()) {
+    <div class="ca-search-panel">
+      <div class="ca-search-row">
+        <input class="ca-search-input" type="text" [(ngModel)]="searchQuery"
+          (keydown.enter)="runSearch()" placeholder="Search this room" />
+        <button class="ca-small-btn" (click)="runSearch()" [disabled]="searchLoading()" type="button">
+          @if (searchLoading()) { ... } @else { Search }
+        </button>
+        <button class="ca-small-btn ghost" (click)="clearSearch()" type="button">Close</button>
+      </div>
+      @if (searchResults().length > 0) {
+        <div class="ca-search-results">
+          @for (result of searchResults(); track result.messageId) {
+            <button class="ca-search-result" type="button" (click)="clearSearch()">
+              <span class="ca-search-result-author">{{ result.senderName || result.senderId }}</span>
+              <span class="ca-search-result-text">{{ result.content }}</span>
+            </button>
+          }
+        </div>
+      } @else if (searchQuery.trim().length > 1 && !searchLoading()) {
+        <div class="ca-search-empty">No matching messages</div>
+      }
+    </div>
+  }
+
+  @if (pinnedMsg()) {
+    <div class="pinned-bar fade-in">
+      <span class="pinned-label">Pinned</span>
+      <span class="pinned-text">{{ pinnedMsg()!.content }}</span>
+    </div>
+  }
+
+  <div class="ca-body">
+    <div class="ca-main">
+      <div class="ca-scroll" #messagesContainer (scroll)="onScroll($event)">
+        @if (loadingMore()) {
+          <div class="ca-loading-more">Loading history...</div>
+        }
+
+        @if (loading()) {
+          <div class="ca-sk-list">
+            @for (i of [1,2,3,4,5]; track i) {
+              <div class="sk-row" [class.own]="i % 2 === 0">
+                <div class="skeleton sk-av-circle"></div>
+                <div class="skeleton sk-bubble" [class.own]="i % 2 === 0"></div>
+              </div>
+            }
+          </div>
+        } @else if (groupedMessages().length === 0) {
+          <div class="ca-empty">
+            <div class="ca-empty-title">No messages yet</div>
+            <div class="ca-empty-sub">Start the conversation below.</div>
+          </div>
+        } @else {
+          @for (group of groupedMessages(); track group.dateLabel) {
+            <div class="day-sep"><span class="day-sep-label">{{ group.dateLabel }}</span></div>
+            @for (msg of group.messages; track msg.messageId) {
+              <app-message-bubble
+                [message]="msg"
+                [isOwn]="msg.senderId == user?.userId"
+                [currentUserId]="user?.userId"
+                [canModerate]="isRoomAdmin()"
+                [showAvatar]="msg.showAvatar"
+                [reactions]="chatService.messageReactions()[msg.messageId ?? ''] ?? []"
+                (onEdit)="editMessage(msg.messageId!, $event)"
+                (onDelete)="deleteMessage(msg.messageId!)"
+                (onReact)="toggleReaction(msg.messageId!, $event)"
+                (onReply)="replyTo.set(msg)">
+              </app-message-bubble>
+            }
+          }
+        }
+        <div #messagesEnd></div>
+      </div>
+
+      @if (showScrollBtn()) {
+        <button class="ca-scroll-btn" (click)="scrollToBottom()" type="button">New</button>
+      }
+
+      @if (typingNames().length > 0) {
+        <app-typing-indicator [users]="typingNames()"></app-typing-indicator>
+      }
+
+      <app-message-input
+        [roomId]="activeRoomId ?? ''"
+        [replyTo]="replyTo()"
+        (onSend)="sendMessage($event)"
+        (onTyping)="sendTyping()"
+        (onCancelReply)="replyTo.set(null)">
+      </app-message-input>
+    </div>
+
+    @if (showInfoPanel()) {
+      <aside class="ca-info-panel">
+        <div class="ca-info-head">
+          <h3>{{ room?.type === 'DM' ? 'Contact Details' : 'Room Details' }}</h3>
+          <button class="ca-action-btn" (click)="showInfoPanel.set(false)" type="button" aria-label="Close details">x</button>
+        </div>
+
+        <div class="ca-info-scroll">
+          <section class="ca-info-section">
+            <div class="ca-info-profile">
+              <div class="ca-info-dm-av" [style.background]="headerAvatarColor()">
+                @if (headerAvatarUrl()) {
+                  <img [src]="headerAvatarUrl()" [alt]="headerName()" />
+                } @else {
+                  {{ headerInitial() }}
+                }
+              </div>
+              <div class="ca-info-dm-name">{{ headerName() }}</div>
+              <div class="ca-info-dm-handle">
+                @if (room?.type === 'DM') {
+                  @if (otherMember()?.username) { <span>&#64;{{ otherMember()?.username }}</span> }
+                  <span>{{ isOtherOnline() ? 'Online' : 'Offline' }}</span>
+                } @else {
+                  {{ roomMembers().length }} members
+                }
+              </div>
+            </div>
+          </section>
+
+          @if (room?.type === 'GROUP' && isRoomAdmin()) {
+            <section class="ca-info-section">
+              <h4>Settings</h4>
+              <label class="ca-field">
+                <span>Name</span>
+                <input [(ngModel)]="roomDraft.name" />
+              </label>
+              <label class="ca-field">
+                <span>Description</span>
+                <textarea [(ngModel)]="roomDraft.description" rows="3"></textarea>
+              </label>
+              <div class="ca-field">
+                <span>Group photo</span>
+                <input
+                  #roomAvatarInput
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  (change)="handleRoomAvatarUpload($event)"
+                  hidden />
+                <button
+                  class="ca-panel-btn secondary"
+                  type="button"
+                  [disabled]="roomAvatarUploading()"
+                  (click)="roomAvatarInput.click()">
+                  {{ roomAvatarUploading() ? 'Uploading...' : 'Choose Photo' }}
+                </button>
+              </div>
+              <label class="ca-field">
+                <span>Max members</span>
+                <input type="number" min="2" max="500" [(ngModel)]="roomDraft.maxMembers" />
+              </label>
+              <button class="ca-panel-btn primary" (click)="saveRoomSettings()" type="button">Save Settings</button>
+            </section>
+          }
+
+          <section class="ca-info-section">
+            <h4>{{ room?.type === 'DM' ? 'Participants' : 'Members' }}</h4>
+            @if (room?.type === 'GROUP' && isRoomAdmin()) {
+              <div class="ca-add-member">
+                <input [(ngModel)]="addMemberQuery" (input)="searchMembers()" placeholder="Add by username" />
+                @if (memberSearching()) {
+                  <span class="ca-muted">Searching...</span>
+                }
+                @if (memberResults().length > 0) {
+                  <div class="ca-member-results">
+                    @for (candidate of memberResults(); track candidate.userId) {
+                      <button type="button" (click)="addMember(candidate.userId)">
+                        {{ candidate.fullName || candidate.username }} <span>@{{ candidate.username }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="ca-info-members">
+              @for (member of roomMembers(); track member.userId) {
+                <div class="ca-member-row">
+                  <div class="ca-member-av" [style.background]="member.avatarUrl ? 'transparent' : headerAvatarColor()">
+                    @if (member.avatarUrl) {
+                      <img [src]="member.avatarUrl" [alt]="member.username" />
+                    } @else {
+                      {{ (member.fullName || member.username || '?').charAt(0).toUpperCase() }}
+                    }
+                    <span class="ca-member-dot" [class.on]="member.online" [class.off]="!member.online"></span>
+                  </div>
+                  <div class="ca-member-info">
+                    <div class="ca-member-name">
+                      {{ member.fullName || member.username || ('User ' + member.userId) }}
+                      @if (room?.type === 'GROUP' && (member.role || '').toUpperCase() === 'ADMIN') {
+                        <span class="ca-member-badge">Admin</span>
+                      }
+                      @if (member.muted) {
+                        <span class="ca-member-badge muted">Muted</span>
+                      }
+                    </div>
+                    <div class="ca-member-sub">{{ member.status || (member.online ? 'ONLINE' : 'OFFLINE') }}</div>
+                  </div>
+                  @if (room?.type === 'GROUP' && isRoomAdmin() && member.userId != user?.userId) {
+                    <div class="ca-member-actions">
+                      <button type="button" (click)="toggleMemberRole(member)">
+                        {{ (member.role || '').toUpperCase() === 'ADMIN' ? 'Member' : 'Admin' }}
+                      </button>
+                      <button type="button" (click)="toggleMute(member)">{{ member.muted ? 'Unmute' : 'Mute' }}</button>
+                      <button type="button" class="danger" (click)="removeMember(member.userId)">Remove</button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="ca-info-section">
+            <div class="ca-section-head">
+              <h4>Shared Media</h4>
+              <button class="ca-link-btn" (click)="loadMedia()" type="button">Refresh</button>
+            </div>
+            @if (mediaLoading()) {
+              <div class="ca-muted">Loading media...</div>
+            } @else if (mediaItems().length === 0) {
+              <div class="ca-muted">No shared files yet</div>
+            } @else {
+              @if (imageMedia().length > 0) {
+                <div class="ca-media-grid">
+                  @for (item of imageMedia(); track item.mediaId || item.url) {
+                    <a class="ca-media-thumb" [href]="mediaPreviewSrc(item)" target="_blank" rel="noopener" (click)="openMedia(item, $event)">
+                      @if (!mediaPreviewFailed(item)) {
+                        <img [src]="mediaPreviewSrc(item)" alt="" loading="lazy" (error)="markMediaPreviewFailed(item)" />
+                      } @else {
+                        <span class="ca-media-fallback">Image</span>
+                      }
+                    </a>
+                  }
+                </div>
+              }
+              @if (fileMedia().length > 0) {
+                <div class="ca-file-list">
+                  @for (item of fileMedia(); track item.mediaId || item.url) {
+                    <a [href]="item.url" target="_blank" rel="noopener" (click)="openMedia(item, $event)">
+                      <span>{{ item.originalName || item.filename || 'File' }}</span>
+                      @if (item.sizeKb) { <small>{{ item.sizeKb }} KB</small> }
+                    </a>
+                  }
+                </div>
+              }
+            }
+          </section>
+
+          @if (room?.type === 'GROUP' && isRoomAdmin()) {
+            <section class="ca-info-section danger-zone">
+              <h4>Moderation</h4>
+              <button class="ca-panel-btn danger" (click)="clearHistory()" type="button">Clear Message History</button>
+            </section>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+
+  @if (toast()) {
+    <div class="ca-toast" [class.err]="toast()!.kind === 'err'">{{ toast()!.msg }}</div>
+  }
+</div>

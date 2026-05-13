@@ -1,0 +1,53 @@
+<div class="mi-wrap">
+  @if (replyTo) {
+    <div class="mi-reply-preview">
+      <div class="mi-reply-content">
+        <span class="mi-reply-author">Replying to {{ replyTo.senderName || 'User' }}</span>
+        <span class="mi-reply-text">{{ replyTo.content }}</span>
+      </div>
+      <button class="mi-cancel-reply" (click)="onCancelReply.emit()" type="button" aria-label="Cancel reply">x</button>
+    </div>
+  }
+
+  <div class="mi-box">
+    <input #fileInput type="file"
+      class="mi-file-input"
+      accept="image/jpeg,image/png,image/gif,image/webp,.pdf,.doc,.docx,.txt,.zip"
+      (change)="handleFileUpload($event)" />
+
+    <button class="mi-action" (click)="triggerFileUpload()" [disabled]="uploading()" title="Attach file" type="button">
+      @if (uploading()) { ... } @else { Attach }
+    </button>
+
+    <textarea #textarea
+      class="mi-textarea"
+      [value]="text()"
+      (input)="handleChange($event)"
+      (keydown)="handleKeydown($event)"
+      placeholder="Type a message"
+      rows="1">
+    </textarea>
+
+    <div class="mi-emoji-wrap">
+      <button class="mi-action compact" [class.active]="showEmoji()" (click)="showEmoji.update(v => !v)" title="Emoji" type="button">:)</button>
+      @if (showEmoji()) {
+        <div class="mi-emoji-pop">
+          <div class="mi-emoji-pop-head">
+            <span>Emoji</span>
+            <button class="mi-action compact" (click)="showEmoji.set(false)" type="button" aria-label="Close emoji picker">x</button>
+          </div>
+          <div class="mi-emoji-grid">
+            @for (e of COMMON_EMOJIS; track e) {
+              <button class="mi-emoji-btn" (click)="insertEmoji(e)" type="button">{{ e }}</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <button class="mi-send" [class.ready]="text().trim().length > 0" (click)="submit()"
+      [disabled]="!text().trim() || uploading()" type="button" title="Send message">
+      Send
+    </button>
+  </div>
+</div>

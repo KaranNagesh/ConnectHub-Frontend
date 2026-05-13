@@ -1,0 +1,117 @@
+<div class="mb-row" [class.own]="isOwn" [class.other]="!isOwn"
+  [class.with-av]="showAvatar"
+  (mouseenter)="onPointerEnter()" (mouseleave)="onPointerLeave($event)">
+
+  <div class="mb-av-col">
+    @if (showAvatar) {
+      @if (message.senderAvatarUrl) {
+        <img class="mb-av" [src]="message.senderAvatarUrl" [alt]="message.senderName || 'User avatar'" loading="lazy" />
+      } @else {
+        <div class="mb-av" [style.background]="avatarBg">{{ senderInitial }}</div>
+      }
+    } @else {
+      <div class="mb-av-spacer"></div>
+    }
+  </div>
+
+  <div class="mb-col">
+    @if (showAvatar && !isOwn) {
+      <span class="mb-sender">{{ message.senderName || 'User' }}</span>
+    }
+
+    @if (message.replyToId) {
+      <div class="mb-reply-ctx" [class.own]="isOwn">
+        <span class="mb-reply-author">{{ message.replyToSenderName || 'User' }}</span>
+        <span class="mb-reply-text">{{ message.replyToContent || 'Original message' }}</span>
+      </div>
+    }
+
+    @if (editing()) {
+      <div class="mb-edit-wrap">
+        <textarea class="mb-edit-input" [(ngModel)]="editText"
+          (keydown)="onEditKeydown($event)" rows="2" autofocus></textarea>
+        <div class="mb-edit-actions">
+          <button class="mb-edit-save" (click)="saveEdit()" type="button">Save</button>
+          <button class="mb-edit-cancel" (click)="cancelEdit()" type="button">Cancel</button>
+        </div>
+      </div>
+    } @else {
+      <div class="mb-bubble" [class.own]="isOwn" [class.other]="!isOwn" [class.deleted]="message.isDeleted" [class.has-image]="!message.isDeleted && isImage">
+        @if (!message.isDeleted && isImage) {
+          <a class="mb-image-link" [href]="mediaHref" target="_blank" rel="noopener">
+            @if (isImagePending) {
+              <div class="mb-image-pending">Loading preview...</div>
+            } @else if (imageSrc && !imageErrored()) {
+              <img class="mb-image" [src]="imageSrc" [alt]="message.fileName || 'Attachment'" loading="lazy" (error)="handleImageError()" />
+            } @else {
+              <span class="mb-image-fallback">{{ message.fileName || decodedContent || 'Image attachment' }}</span>
+            }
+          </a>
+        } @else if (!message.isDeleted && isFile) {
+          <a class="mb-file-link" [href]="mediaHref" target="_blank" rel="noopener">
+            <span class="mb-file-name">{{ message.fileName || decodedContent || 'Attachment' }}</span>
+            @if (message.fileSize) {
+              <span class="mb-file-size">{{ (message.fileSize / 1024).toFixed(1) }} KB</span>
+            }
+          </a>
+        }
+
+        @if (shouldShowText) {
+          <span class="mb-text">{{ decodedContent }}</span>
+        } @else if (message.isDeleted) {
+          <span class="mb-deleted">This message was deleted</span>
+        }
+      </div>
+
+      <div class="mb-meta">
+        <span class="mb-time">{{ time }}</span>
+        @if (message.isEdited) { <span class="mb-edited">edited</span> }
+        @if (isOwn) {
+          <span class="mb-ticks"
+            [class.sent]="messageStatus === 'SENT'"
+            [class.delivered]="messageStatus === 'DELIVERED'"
+            [class.read]="messageStatus === 'READ'"
+            [attr.title]="messageStatus"
+            [attr.aria-label]="messageStatus">
+            @if (messageStatus === 'SENT') { &#10003; } @else { &#10003;&#10003; }
+          </span>
+        }
+      </div>
+
+      @if (groupedReactions.length > 0) {
+        <div class="mb-reactions">
+          @for (r of groupedReactions; track r.emoji) {
+            <button class="mb-reaction-chip" [class.mine]="r.mine"
+              (click)="handleReact(r.emoji)" type="button">
+              {{ r.emoji }} {{ r.count }}
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (hovered() && !editing() && !message.isDeleted) {
+    <div class="mb-actions" [class.own]="isOwn">
+      <div class="mb-actions-inner">
+        <button class="mb-action-btn" (click)="onReply.emit(message)" title="Reply" type="button">Reply</button>
+        <div class="mb-emoji-wrap">
+          <button class="mb-action-btn" (click)="toggleEmojiPicker($event)" title="React" type="button">React</button>
+          @if (showEmojiPicker()) {
+            <div class="mb-emoji-picker">
+              @for (e of COMMON_EMOJIS; track e) {
+                <button class="mb-emoji-btn" (click)="handleReact(e); $event.stopPropagation()" type="button">{{ e }}</button>
+              }
+            </div>
+          }
+        </div>
+        @if (isOwn) {
+          <button class="mb-action-btn" (click)="startEdit()" title="Edit" type="button">Edit</button>
+        }
+        @if (isOwn || canModerate) {
+          <button class="mb-action-btn danger" (click)="onDelete.emit()" title="Delete" type="button">Delete</button>
+        }
+      </div>
+    </div>
+  }
+</div>

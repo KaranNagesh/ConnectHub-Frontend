@@ -1,0 +1,122 @@
+<div class="auth-page">
+  <!-- Decorative Background Elements -->
+  <div class="auth-float-layer">
+    <div class="auth-blob auth-blob-1"></div>
+    <div class="auth-blob auth-blob-2"></div>
+    <div class="auth-blob auth-blob-3"></div>
+    <span class="auth-float-icon" style="top: 10%; right: 15%; font-size: 44px; transform: rotate(15deg);">🛡️</span>
+    <span class="auth-float-icon" style="bottom: 15%; left: 10%; font-size: 36px; transform: rotate(-10deg);">🔒</span>
+    <span class="auth-float-icon" style="top: 60%; right: 5%; font-size: 32px; transform: rotate(20deg);">🚀</span>
+  </div>
+
+  <div class="auth-wrapper">
+    <div class="auth-brand">
+      <div class="auth-logo-badge">
+        <span style="font-size: 32px;">💬</span>
+      </div>
+      <h1 class="auth-brand-title">ConnectHub</h1>
+      <p class="auth-brand-tagline">Start your journey today</p>
+    </div>
+
+    <div class="auth-card clay-lg scale-in">
+      <div class="auth-header">
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-subtitle">Fill in the details to get started</p>
+      </div>
+
+      @if (error()) {
+        <div class="auth-error fade-in" style="margin-bottom: 16px; padding: 12px; background: var(--danger-soft); color: var(--danger); border-radius: var(--r-md); font-size: 13px; font-weight: 600; text-align: center;">
+          {{ error() }}
+        </div>
+      }
+
+      @if (step() === 'form') {
+        <div class="auth-section fade-in">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="register-full-name">Full Name</label>
+              <input id="register-full-name" name="fullName" class="form-input" [class.error]="fieldErrors()['fullName']"
+                type="text" [value]="fullName" (input)="onFullNameInput($any($event.target).value)"
+                placeholder="John Doe" autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="register-username">Username</label>
+              <input id="register-username" name="username" class="form-input" [class.error]="fieldErrors()['username']"
+                type="text" [value]="username" (input)="onUsernameInput($any($event.target).value)"
+                placeholder="johndoe" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-email">Email Address</label>
+            <input id="register-email" name="email" class="form-input" [class.error]="fieldErrors()['email']"
+              type="email" [(ngModel)]="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-phone">Phone (optional)</label>
+            <div class="phone-input-wrap">
+              <span class="phone-prefix">+91</span>
+              <input id="register-phone" name="phone" class="form-input" type="tel"
+                [value]="phone" (input)="onPhoneInput($any($event.target).value)"
+                placeholder="9876543210" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-password">Password</label>
+            <div class="pw-input-wrap">
+              <input id="register-password" name="password" class="form-input" [class.error]="fieldErrors()['password']"
+                [type]="showPw() ? 'text' : 'password'" [(ngModel)]="password"
+                placeholder="Create a strong password" autocomplete="new-password" />
+              <button class="pw-toggle-btn" type="button" (click)="showPw.update(v => !v)">
+                {{ showPw() ? '🙈' : '👁' }}
+              </button>
+            </div>
+            
+            @if (password) {
+              <div class="pw-meter fade-in">
+                <div class="pw-strength-track">
+                  <div class="pw-strength-fill" [class]="strength.level"
+                    [style.width]="(strength.met / 5 * 100) + '%'"></div>
+                </div>
+                <div class="pw-strength-label">
+                  <span>Strength: {{ strength.level | titlecase }}</span>
+                  <span>{{ strength.met }}/5</span>
+                </div>
+                <div class="pw-reqs">
+                  @for (c of checksArray; track c.key) {
+                    <div class="pw-req" [class.met]="c.ok">
+                      <span class="pw-req-dot">{{ c.ok ? '✓' : '' }}</span>
+                      {{ c.label }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-confirm-password">Confirm Password</label>
+            <div class="pw-input-wrap">
+              <input id="register-confirm-password" name="confirmPassword" class="form-input" [class.error]="fieldErrors()['confirmPassword']"
+                [type]="showConfirmPw() ? 'text' : 'password'" [(ngModel)]="confirmPassword"
+                placeholder="Repeat password" autocomplete="new-password" />
+              <button class="pw-toggle-btn" type="button" (click)="showConfirmPw.update(v => !v)">
+                {{ showConfirmPw() ? '🙈' : '👁' }}
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" (click)="register()" [disabled]="loading()">
+            @if (loading()) { <span class="spin" style="display:inline-block">⏳</span> } @else { Create Account }
+          </button>
+        </div>
+      }
+
+      <div class="auth-footer">
+        Already have an account? <a routerLink="/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>

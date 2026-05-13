@@ -1,0 +1,144 @@
+<div class="sb clay-lg">
+  <div class="sb-head">
+    <h1 class="sb-title">Messages</h1>
+    <div class="sb-head-actions">
+      <app-theme-toggle [compact]="true"></app-theme-toggle>
+      <button class="ca-action-btn sb-notif-btn" (click)="showNotifications.update(v => !v); loadNotifications()" type="button" aria-label="Notifications" title="Notifications">
+        Alerts
+        @if (unreadNotificationCount > 0) {
+          <span class="sb-notif-badge">{{ unreadNotificationCount }}</span>
+        }
+      </button>
+      <button class="ca-action-btn sb-more-btn" (click)="menuOpen.update(v => !v)" type="button" aria-label="More options" title="More options">
+        More
+      </button>
+
+      @if (menuOpen()) {
+        <div class="sb-menu-backdrop" (click)="menuOpen.set(false)" (keydown.escape)="menuOpen.set(false)" tabindex="0" role="presentation"></div>
+        <div class="sb-menu fade-in">
+          <button (click)="openProfile(); menuOpen.set(false)">Profile Settings</button>
+          @if (user?.role === 'ADMIN' || user?.role === 'PLATFORM_ADMIN') {
+            <button (click)="goAdmin()">Admin Dashboard</button>
+          }
+          <button (click)="goBilling()">Subscription & Billing</button>
+          <div class="sb-menu-sep"></div>
+          <button class="sb-menu-danger" (click)="handleLogout()">Logout</button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (showNotifications()) {
+    <div class="sb-notification-panel clay-lg">
+      <div class="sb-modal-head">
+        <h2>Notifications</h2>
+        <button class="icon-btn" (click)="showNotifications.set(false)" type="button">x</button>
+      </div>
+      <div class="sb-notification-actions">
+        <button class="sb-inline-btn" (click)="markAllNotificationsRead()" type="button">Mark all read</button>
+        <button class="sb-inline-btn" (click)="loadNotifications()" type="button">Refresh</button>
+      </div>
+      <div class="sb-notification-list">
+        @if (notificationsLoading()) {
+          <div class="sb-empty compact">Loading...</div>
+        } @else if (notifications().length === 0) {
+          <div class="sb-empty compact">No notifications</div>
+        } @else {
+          @for (notification of notifications(); track notification.notificationId || notification.id) {
+            <button class="sb-notification-item" [class.unread]="!notification.read && !notification.isRead"
+              type="button" (click)="markNotificationRead(notification)">
+              <span class="sb-notification-title">{{ notification.title || notification.type || 'Notification' }}</span>
+              <span class="sb-notification-body">{{ notification.message || notification.content || 'New activity' }}</span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <div class="sb-search-wrap">
+    <span class="sb-search-icon">Search</span>
+    <input class="sb-search" type="text" [(ngModel)]="search" placeholder="Search conversations" />
+    @if (search) {
+      <button class="sb-search-clear" (click)="search = ''" type="button">x</button>
+    }
+  </div>
+
+  <div class="sb-actions">
+    <button class="sb-action primary" (click)="chatService.openRoomCreation('dm')" type="button">
+      New Chat
+    </button>
+    <button class="sb-action" (click)="chatService.openRoomCreation('group')" type="button">
+      Groups
+    </button>
+  </div>
+
+  <div class="sb-list">
+    @for (room of filteredRooms(); track room.roomId) {
+      <button
+        class="sb-row"
+        [class.active]="room.roomId === activeRoomId"
+        [class.has-unread]="getUnread(room.roomId) > 0"
+        (click)="handleRoomClick(room.roomId)"
+        type="button">
+
+        <div class="sb-row-av-wrap">
+          <div class="sb-row-av" [class.group]="room.type === 'GROUP'" [style.background]="getRoomBg(room)">
+            @if (getRoomAvatarUrl(room)) {
+              <img [src]="getRoomAvatarUrl(room)" [alt]="getRoomName(room)" />
+            } @else {
+              {{ getRoomInitial(room) }}
+            }
+          </div>
+          <span class="sb-row-dot" [class.on]="isRoomOnline(room)" [class.off]="!isRoomOnline(room)" *ngIf="room.type === 'DM'"></span>
+        </div>
+
+        <div class="sb-row-body">
+          <div class="sb-row-top">
+            <span class="sb-row-name">{{ getRoomName(room) }}</span>
+            <span class="sb-row-time">{{ formatRelative(room.lastMessageAt) }}</span>
+            <button class="sb-row-delete" (click)="deleteRoom($event, room.roomId)" title="Delete chat" type="button">x</button>
+          </div>
+          <div class="sb-row-bottom">
+            <span class="sb-row-preview">{{ room.lastMessage || 'No messages yet' }}</span>
+            @if (getUnread(room.roomId) > 0) {
+              <span class="sb-row-badge">{{ getUnread(room.roomId) }}</span>
+            }
+          </div>
+        </div>
+      </button>
+    }
+
+    @if (filteredRooms().length === 0) {
+      <div class="sb-empty">
+        <p class="sb-empty-title">No conversations</p>
+        <p class="sb-empty-sub">Search again or start a new chat</p>
+      </div>
+    }
+  </div>
+
+  @if (!hasProSubscription) {
+    <button class="sb-upgrade-btn" (click)="goBilling()" type="button">
+      Upgrade to Pro
+    </button>
+  } @else {
+    <div class="sb-pro-badge">Premium Member</div>
+  }
+
+  <div class="sb-footer">
+    <button class="sb-user" (click)="openProfile()" type="button">
+      <div class="sb-user-av">
+        @if (user?.avatarUrl) {
+          <img [src]="user?.avatarUrl" [alt]="user?.username" />
+        } @else {
+          {{ user?.username?.charAt(0)?.toUpperCase() }}
+        }
+        <span class="sb-user-dot" [class.on]="wsConnected" [class.off]="!wsConnected"></span>
+      </div>
+      <div class="sb-user-info">
+        <div class="sb-user-name">{{ user?.fullName || user?.username }}</div>
+        <div class="sb-user-handle">@{{ user?.username }}</div>
+      </div>
+    </button>
+  </div>
+</div>

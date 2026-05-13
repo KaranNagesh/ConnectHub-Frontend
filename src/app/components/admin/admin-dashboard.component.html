@@ -1,0 +1,212 @@
+<div class="admin-dashboard">
+  <div class="admin-header">
+    <div class="admin-header-left">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>Manage users, audit activity, live connections, and platform broadcasts</p>
+      </div>
+    </div>
+    <button class="admin-back-btn" (click)="goBack()" type="button">Back to Chat</button>
+  </div>
+
+  @if (error()) {
+    <div class="admin-error-bar">{{ error() }}</div>
+  }
+
+  <div class="admin-stats-grid">
+    <div class="admin-stat-card">
+      <span class="stat-label">Total Users</span>
+      <span class="stat-value">{{ stats.total }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Active Users</span>
+      <span class="stat-value active">{{ stats.active }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Suspended</span>
+      <span class="stat-value suspended">{{ stats.suspended }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Live Connections</span>
+      <span class="stat-value">{{ stats.activeConnections }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Rooms</span>
+      <span class="stat-value">{{ stats.totalRooms }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Messages 24h</span>
+      <span class="stat-value">{{ stats.messagesLast24h }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Total Messages</span>
+      <span class="stat-value">{{ stats.totalMessages }}</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="stat-label">Storage MB</span>
+      <span class="stat-value">{{ stats.storageUsedMb }}</span>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab" [class.active]="tab() === 'users'" (click)="tab.set('users')" type="button">Users</button>
+    <button class="admin-tab" [class.active]="tab() === 'audit'" (click)="tab.set('audit')" type="button">Audit Logs</button>
+    <button class="admin-tab" [class.active]="tab() === 'broadcast'" (click)="tab.set('broadcast')" type="button">Broadcast</button>
+    <button class="admin-refresh-wide" (click)="refreshAll()" type="button">Refresh</button>
+  </div>
+
+  @if (tab() === 'users') {
+    <div class="admin-section">
+      <div class="admin-search-row">
+        <input class="admin-search" type="text" [(ngModel)]="searchQuery"
+          placeholder="Search by name, username, or email" />
+        <button class="admin-refresh-btn" (click)="loadUsers()" type="button" title="Refresh users">R</button>
+      </div>
+
+      @if (loading()) {
+        <div class="admin-loading">Loading users...</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th (click)="setSort('name')" (keydown.enter)="setSort('name')" (keydown.space)="setSort('name')" class="sortable" tabindex="0" role="button">
+                  Name @if (sortField() === 'name') { {{ sortDir() === 'asc' ? '↑' : '↓' }} }
+                </th>
+                <th (click)="setSort('username')" (keydown.enter)="setSort('username')" (keydown.space)="setSort('username')" class="sortable" tabindex="0" role="button">
+                  Username @if (sortField() === 'username') { {{ sortDir() === 'asc' ? '↑' : '↓' }} }
+                </th>
+                <th>Email</th>
+                <th (click)="setSort('role')" (keydown.enter)="setSort('role')" (keydown.space)="setSort('role')" class="sortable" tabindex="0" role="button">
+                  Role @if (sortField() === 'role') { {{ sortDir() === 'asc' ? '↑' : '↓' }} }
+                </th>
+                <th (click)="setSort('status')" (keydown.enter)="setSort('status')" (keydown.space)="setSort('status')" class="sortable" tabindex="0" role="button">
+                  Status @if (sortField() === 'status') { {{ sortDir() === 'asc' ? '↑' : '↓' }} }
+                </th>
+                <th (click)="setSort('joined')" (keydown.enter)="setSort('joined')" (keydown.space)="setSort('joined')" class="sortable" tabindex="0" role="button">
+                  Joined @if (sortField() === 'joined') { {{ sortDir() === 'asc' ? '↑' : '↓' }} }
+                </th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of pagedUsers; track u.userId) {
+                <tr [class.current-user-row]="isCurrentUser(u.userId)">
+                  <td>
+                    <div class="admin-user-cell">
+                      @if (u.avatarUrl) {
+                        <img class="admin-user-avatar" [src]="u.avatarUrl" [alt]="u.username" />
+                      } @else {
+                        <div class="admin-user-avatar placeholder">{{ u.username?.charAt(0)?.toUpperCase() }}</div>
+                      }
+                      {{ u.fullName || u.username }}
+                    </div>
+                  </td>
+                  <td>{{ u.username }}</td>
+                  <td>{{ u.email }}</td>
+                  <td>
+                    <span class="admin-role-badge" [class.admin]="isAdmin(u)">{{ u.role || 'USER' }}</span>
+                  </td>
+                  <td>
+                    <span class="admin-status-badge" [attr.data-status]="getStatusClass(u.status)">
+                      {{ u.status || 'ACTIVE' }}
+                    </span>
+                  </td>
+                  <td>{{ formatDate(u.createdAt) }}</td>
+                  <td>
+                    @if (isCurrentUser(u.userId) || isAdmin(u)) {
+                      <span class="admin-protected">Protected</span>
+                    } @else {
+                      <div class="admin-action-group">
+                        @if (u.status === 'SUSPENDED') {
+                          <button class="admin-action-btn reactivate" (click)="confirmDo('reactivate', u.userId, u.fullName || u.username)" type="button" title="Reactivate">A</button>
+                        } @else {
+                          <button class="admin-action-btn suspend" (click)="confirmDo('suspend', u.userId, u.fullName || u.username)" type="button" title="Suspend">S</button>
+                        }
+                        <button class="admin-action-btn delete" (click)="confirmDo('delete', u.userId, u.fullName || u.username)" type="button" title="Delete">D</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages > 1) {
+          <div class="admin-pagination">
+            <button (click)="usersPage.update(p => p - 1)" [disabled]="usersPage() === 0" type="button">Prev</button>
+            <span>{{ usersPage() + 1 }} / {{ totalPages }}</span>
+            <button (click)="usersPage.update(p => p + 1)" [disabled]="usersPage() >= totalPages - 1" type="button">Next</button>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (tab() === 'audit') {
+    <div class="admin-section">
+      @if (auditLogs().length === 0) {
+        <div class="admin-empty">No audit logs available</div>
+      } @else {
+        <div class="audit-list">
+          @for (log of auditLogs(); track log.auditId || log.id) {
+            <div class="audit-item">
+              <span class="audit-icon">{{ getAuditIcon(log.action) }}</span>
+              <div class="audit-content">
+                <span class="audit-actor">{{ log.actorName || log.actorId }}</span>
+                <span class="audit-action">{{ log.action }}</span>
+                <span class="audit-target">{{ log.details || log.targetName || log.targetId }}</span>
+              </div>
+              <span class="audit-time">{{ formatDate(log.createdAt || log.timestamp) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (tab() === 'broadcast') {
+    <div class="admin-section broadcast-panel">
+      <div class="broadcast-grid">
+        <label>
+          <span>Title</span>
+          <input class="admin-search" type="text" [(ngModel)]="broadcastTitle" maxlength="80" />
+        </label>
+        <label class="broadcast-message">
+          <span>Message</span>
+          <textarea [(ngModel)]="broadcastMessage" maxlength="500" rows="7"
+            placeholder="Write a short platform-wide message"></textarea>
+        </label>
+        <div class="broadcast-actions">
+          <button class="admin-modal-confirm" (click)="sendBroadcast()" [disabled]="broadcastSending()" type="button">
+            @if (broadcastSending()) { Sending... } @else { Send Broadcast }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (confirmAction()) {
+    <div class="admin-modal-overlay" (click)="cancelConfirm()" (keydown.escape)="cancelConfirm()" tabindex="0" role="presentation">
+      <div class="admin-modal clay-lg" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" tabindex="-1" role="dialog" aria-modal="true">
+        <h3>Confirm Action</h3>
+        <p>
+          Are you sure you want to
+          <strong>{{ confirmAction()!.type }}</strong>
+          <strong>{{ confirmAction()!.name }}</strong>?
+        </p>
+        @if (confirmAction()!.type === 'delete') {
+          <p class="admin-modal-warning">This action is permanent and cannot be undone.</p>
+        }
+        <div class="admin-modal-actions">
+          <button class="admin-modal-confirm" [class.danger]="confirmAction()!.type === 'delete'"
+            (click)="executeAction()" [disabled]="loading()" type="button">
+            @if (loading()) { Working... } @else { Confirm }
+          </button>
+          <button class="admin-modal-cancel" (click)="cancelConfirm()" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

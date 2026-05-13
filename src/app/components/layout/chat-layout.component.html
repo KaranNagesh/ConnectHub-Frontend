@@ -1,0 +1,191 @@
+<div class="chat-layout">
+  @if (sidebarOpen) {
+    <div class="sidebar-overlay fade-in" (click)="closeSidebar()" (keydown.escape)="closeSidebar()" tabindex="0" role="presentation"></div>
+  }
+
+  <aside class="sidebar-container" [class.open]="sidebarOpen">
+    <app-sidebar [wsConnected]="wsConnected()"></app-sidebar>
+  </aside>
+
+  <main class="chat-container">
+    @if (activeRoomId; as roomId) {
+      <app-chat-area [wsConnected]="wsConnected()"></app-chat-area>
+    } @else {
+      <app-empty-state></app-empty-state>
+    }
+  </main>
+
+  <app-rate-limit-toast></app-rate-limit-toast>
+
+  @if (sidebar && sidebar.showProfile()) {
+    <div class="modal-overlay fade-in" (click)="sidebar.showProfile.set(false)" (keydown.escape)="sidebar.showProfile.set(false)" tabindex="0" role="presentation">
+      <div class="modal sb-profile-modal scale-in" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="sb-modal-head">
+          <h2>Profile</h2>
+          <button class="icon-btn" (click)="sidebar.showProfile.set(false)" type="button">x</button>
+        </div>
+
+        <div class="sb-profile-preview">
+          <div class="sb-profile-avatar">
+            @if (sidebar.profileForm.avatarUrl) {
+              <img [src]="sidebar.profileForm.avatarUrl" alt="Profile avatar preview" />
+            } @else {
+              {{ (sidebar.profileForm.fullName || sidebar.profileForm.username || '?').charAt(0).toUpperCase() }}
+            }
+          </div>
+          <div>
+            <strong>{{ sidebar.profileForm.fullName || sidebar.profileForm.username }}</strong>
+            <span>@{{ sidebar.profileForm.username }}</span>
+          </div>
+          <div class="sb-profile-upload">
+            <input #avatarInput type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+              (change)="sidebar.handleAvatarUpload($event)" hidden />
+            <button class="btn btn-ghost" type="button" (click)="avatarInput.click()" [disabled]="sidebar.avatarUploading()">
+              @if (sidebar.avatarUploading()) { Uploading... } @else { Choose Photo }
+            </button>
+          </div>
+        </div>
+
+        <div class="sb-profile-grid">
+          <label>
+            <span>Full name</span>
+            <input [(ngModel)]="sidebar.profileForm.fullName" />
+          </label>
+          <label>
+            <span>Username</span>
+            <input [(ngModel)]="sidebar.profileForm.username" />
+          </label>
+          <label class="wide">
+            <span>Bio</span>
+            <textarea [(ngModel)]="sidebar.profileForm.bio" rows="3"></textarea>
+          </label>
+          <label class="wide">
+            <span>Status</span>
+            <select [(ngModel)]="sidebar.profileForm.status">
+              <option value="ONLINE">Online</option>
+              <option value="AWAY">Away</option>
+              <option value="DND">Do Not Disturb</option>
+              <option value="INVISIBLE">Invisible</option>
+            </select>
+          </label>
+        </div>
+
+        <button class="btn btn-primary btn-block" (click)="sidebar.saveProfile()" [disabled]="sidebar.profileSaving()" type="button">
+          @if (sidebar.profileSaving()) { Saving... } @else { Save Profile }
+        </button>
+
+        <div class="sb-password-box">
+          <h3>Change Password</h3>
+          <input type="password" [(ngModel)]="sidebar.passwordForm.currentPassword" placeholder="Current password" autocomplete="current-password" />
+          <input type="password" [(ngModel)]="sidebar.passwordForm.newPassword" placeholder="New password" autocomplete="new-password" />
+          <input type="password" [(ngModel)]="sidebar.passwordForm.confirmPassword" placeholder="Confirm new password" autocomplete="new-password" />
+          <button class="btn btn-ghost btn-block" (click)="sidebar.changePassword()" [disabled]="sidebar.passwordSaving()" type="button">
+            @if (sidebar.passwordSaving()) { Updating... } @else { Update Password }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+  
+  <!-- Global Room Creation Modal -->
+  @if (roomModal.open) {
+    <div class="modal-overlay fade-in" (click)="closeRoomModal()" (keydown.escape)="closeRoomModal()" tabindex="0" role="presentation">
+      <div class="modal room-create-modal scale-in" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" tabindex="-1" role="dialog" aria-modal="true">
+        <h2>{{ roomModal.tab === 'dm' ? 'New Chat' : 'New Group' }}</h2>
+        <form (ngSubmit)="handleCreate()">
+          @if (roomModal.tab === 'dm') {
+            <input type="text"
+                   placeholder="Search users..."
+                   [ngModel]="sidebar.inputValue"
+                   (ngModelChange)="sidebar.onSearchInput($event)"
+                   name="inputValue"
+                   required
+                   autocomplete="off"
+                   #modalInput />
+
+            @if (sidebar.searchResults().length > 0) {
+              <div class="modal-search-results">
+                @for (user of sidebar.searchResults(); track user.userId) {
+                  <button class="search-result-item" type="button" (click)="sidebar.createNewChat(user.userId)">
+                    <div class="res-av" [style.background]="sidebar.getRoomBg({name: user.username, roomId: '', type: 'DM'})">
+                      @if (user.avatarUrl) {
+                        <img [src]="user.avatarUrl" [alt]="user.username || user.fullName" />
+                      } @else { {{ user.username.charAt(0).toUpperCase() }} }
+                    </div>
+                    <div class="res-info">
+                      <div class="res-name">{{ user.fullName || user.username }}</div>
+                      <div class="res-sub">@{{ user.username }}</div>
+                    </div>
+                  </button>
+                }
+              </div>
+            } @else if (sidebar.isSearching()) {
+              <div class="modal-search-status">Searching...</div>
+            } @else if (sidebar.inputValue.length >= 2 && sidebar.searchResults().length === 0 && !sidebar.isSearching()) {
+              <div class="modal-search-status">No users found</div>
+            }
+          } @else {
+            <label class="modal-field">
+              <span class="modal-label">Group name</span>
+              <input type="text"
+                     [(ngModel)]="sidebar.groupName"
+                     name="groupName"
+                     placeholder="Enter group name"
+                     required
+                     autocomplete="off" />
+            </label>
+
+            <div class="modal-field">
+              <span class="modal-label">Users to add</span>
+              <input type="text"
+                     [ngModel]="sidebar.groupUserQuery"
+                     (ngModelChange)="sidebar.onGroupUserSearch($event)"
+                     name="groupUserQuery"
+                     placeholder="Search users by name or username"
+                     autocomplete="off" />
+            </div>
+
+            @if (sidebar.groupSelectedUsers().length > 0) {
+              <div class="group-selected-list">
+                @for (user of sidebar.groupSelectedUsers(); track user.userId) {
+                  <span class="group-user-chip">
+                    {{ user.fullName || user.username }}
+                    <button type="button" (click)="sidebar.removeGroupUser(user.userId)" [attr.aria-label]="'Remove ' + (user.username || user.fullName)">x</button>
+                  </span>
+                }
+              </div>
+            }
+
+            @if (sidebar.groupSearchResults().length > 0) {
+              <div class="modal-search-results group-search-results">
+                @for (user of sidebar.groupSearchResults(); track user.userId) {
+                  <button class="search-result-item" type="button" (click)="sidebar.addGroupUser(user)">
+                    <div class="res-av" [style.background]="sidebar.getRoomBg({name: user.username, roomId: '', type: 'DM'})">
+                      @if (user.avatarUrl) {
+                        <img [src]="user.avatarUrl" [alt]="user.username || user.fullName" />
+                      } @else { {{ user.username.charAt(0).toUpperCase() }} }
+                    </div>
+                    <div class="res-info">
+                      <div class="res-name">{{ user.fullName || user.username }}</div>
+                      <div class="res-sub">@{{ user.username }}</div>
+                    </div>
+                  </button>
+                }
+              </div>
+            } @else if (sidebar.groupSearching()) {
+              <div class="modal-search-status">Searching...</div>
+            } @else if (sidebar.groupUserQuery.length >= 2 && sidebar.groupSearchResults().length === 0 && !sidebar.groupSearching()) {
+              <div class="modal-search-status">No users found</div>
+            }
+
+            <button type="submit" class="btn btn-primary btn-block"
+              [disabled]="!sidebar.groupName.trim() || sidebar.groupSelectedUsers().length === 0">
+              Create Group
+            </button>
+          }
+        </form>
+        <button (click)="closeRoomModal()" class="btn btn-ghost btn-block" style="margin-top: 8px;">Close</button>
+      </div>
+    </div>
+  }
+</div>

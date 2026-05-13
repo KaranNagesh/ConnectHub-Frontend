@@ -1,0 +1,167 @@
+<div class="billing-page">
+  <header class="billing-topbar">
+    <button class="billing-back" type="button" (click)="goBack()" aria-label="Back to chat">
+      <span aria-hidden="true">&lt;</span>
+    </button>
+    <div>
+      <p class="eyebrow">Billing</p>
+      <h1>Subscription and payments</h1>
+    </div>
+    <button class="billing-refresh" type="button" (click)="loadBilling()" [disabled]="loading()">
+      Refresh
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="billing-loading-note" role="status">
+      Refreshing billing details while the available plans stay visible.
+    </div>
+  }
+
+  @if (billingError) {
+    <div class="billing-alert" role="alert">
+      <strong>Payment service needs attention.</strong>
+      <span>{{ billingError }}</span>
+    </div>
+  }
+
+    <section class="billing-hero" [class.pro]="isProUser">
+      <div class="hero-copy">
+        <span class="plan-chip" [class.pro]="isProUser">{{ planName }}</span>
+        <h2>{{ isProUser ? 'Pro access is active' : 'You are on the Free plan' }}</h2>
+        <p>
+          {{ isProUser
+            ? 'Higher limits, larger uploads, unlimited rooms, and priority support are enabled.'
+            : 'Upgrade when you need higher messaging limits, larger uploads, and team-ready billing.' }}
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <div class="hero-price">
+          <span>{{ activePlan?.interval === 'forever' ? 'Current cost' : 'Current plan' }}</span>
+          <strong>{{ formatPlanPrice(activePlan) }}</strong>
+          <small>{{ activePlan?.interval === 'forever' ? 'No billing cycle' : 'per ' + activePlan?.interval }}</small>
+        </div>
+
+        @if (isProUser) {
+          <button class="hero-checkout-btn danger" type="button" (click)="cancelSubscription()" [disabled]="cancelLoading()">
+            <span>{{ cancelLoading() ? 'Cancelling' : 'Cancel subscription' }}</span>
+          </button>
+        } @else {
+          <button class="hero-checkout-btn" type="button" (click)="handleMainUpgrade()" [disabled]="actionBusy() || !proPlan">
+            <span>{{ actionBusy() ? 'Opening checkout' : (proPlan ? planButtonLabel(proPlan) : 'Upgrade unavailable') }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="billing-metrics" aria-label="Subscription details">
+      <div class="metric">
+        <span>Account</span>
+        <strong>{{ user?.email || user?.username || 'Signed in user' }}</strong>
+      </div>
+      <div class="metric">
+        <span>Status</span>
+        <strong class="status-text" [class]="statusClass(status)">{{ status }}</strong>
+      </div>
+      <div class="metric">
+        <span>Started</span>
+        <strong>{{ formatDate(subscription?.startDate || subscription?.createdAt) }}</strong>
+      </div>
+      <div class="metric">
+        <span>Renews or ends</span>
+        <strong>{{ renewalText }}</strong>
+      </div>
+    </section>
+
+    <section class="billing-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Plans</p>
+          <h2>Choose the right limits</h2>
+        </div>
+      </div>
+
+      <div class="plans-grid">
+        @for (plan of plans; track plan.planId) {
+          <article class="plan-card" [class.recommended]="plan.recommended" [class.current]="isCurrentPlan(plan)">
+            @if (plan.recommended) {
+              <span class="recommended-badge">Recommended</span>
+            }
+            <div class="plan-card-head">
+              <div>
+                <h3>{{ plan.name }}</h3>
+                <p>{{ plan.description }}</p>
+              </div>
+              <span class="plan-current" [class.visible]="isCurrentPlan(plan)">Current</span>
+            </div>
+
+            <div class="plan-price-row">
+              <strong>{{ formatPlanPrice(plan) }}</strong>
+              <span>{{ plan.interval === 'forever' ? 'forever' : 'per ' + plan.interval }}</span>
+            </div>
+
+            <ul class="feature-list">
+              @for (feature of plan.features; track feature) {
+                <li>
+                  <span aria-hidden="true">&#10003;</span>
+                  {{ feature }}
+                </li>
+              }
+            </ul>
+
+            <button
+              class="plan-action"
+              type="button"
+              (click)="handleUpgrade(plan)"
+              [disabled]="isCurrentPlan(plan) || plan.price <= 0 || actionBusy()">
+              {{ planButtonLabel(plan) }}
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="billing-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">History</p>
+          <h2>Payment activity</h2>
+        </div>
+      </div>
+
+      @if (paymentRows.length > 0) {
+        <div class="payment-table-wrap">
+          <table class="payment-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Payment id</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (payment of paymentRows; track paymentTrackBy(payment)) {
+                <tr>
+                  <td>{{ formatDate(payment.createdAt || payment.date) }}</td>
+                  <td>{{ formatMoney(payment.amount, payment.currency || 'INR', 2) }}</td>
+                  <td>
+                    <span class="payment-status" [class]="statusClass(payment.status)">
+                      {{ payment.status || 'UNKNOWN' }}
+                    </span>
+                  </td>
+                  <td class="payment-id">{{ payment.razorpayPaymentId || payment.razorpayOrderId || '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-history">
+          <strong>No payments yet</strong>
+          <span>Subscription payments and pending checkout activity will appear here.</span>
+        </div>
+      }
+    </section>
+</div>
