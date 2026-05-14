@@ -1,0 +1,6 @@
+projectKey=connecthub-frontend
+serverUrl=http://localhost:9000
+serverVersion=26.4.0.121862
+dashboardUrl=http://localhost:9000/dashboard?id=connecthub-frontend
+ceTaskId=9ba1c3f4-5330-40df-9208-94bc902f04df
+ceTaskUrl=http://localhost:9000/api/ce/task?id=9ba1c3f4-5330-40df-9208-94bc902f04df

@@ -1,0 +1,151 @@
+
+> connecthub-angular@0.0.0 start
+> ng serve --host 127.0.0.1 --port 4200
+
+[33m>[39m Building...
+[32m√[39m Building...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                   [2m | [22m [36m16.20 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                     [2m | [22m [36m11.67 kB[39m[2m | [22m
+[32mchunk-QQNMOENX.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m2.17 kB[39m[2m | [22m
+[32mchunk-TYMPRZPZ.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m1.59 kB[39m[2m | [22m
+[32mchunk-GOMI4DH3.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m1.37 kB[39m[2m | [22m
+[32mchunk-TCUT6VQY.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m1.30 kB[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m            [2m | [22m [1m34.31 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m [1mRaw size[22m
+[32mchunk-6NGVXXWC.js[39m  [2m | [22m[2mchat-layout-component[22m    [2m | [22m[36m384.02 kB[39m[2m | [22m
+[32mchunk-WPGQMCY5.js[39m  [2m | [22m[2madmin-dashboard-component[22m[2m | [22m [36m91.13 kB[39m[2m | [22m
+[32mchunk-E5T6IJLI.js[39m  [2m | [22m[2mlogin-component[22m          [2m | [22m [36m71.56 kB[39m[2m | [22m
+[32mchunk-JLYCQMWT.js[39m  [2m | [22m[2mregister-component[22m       [2m | [22m [36m53.26 kB[39m[2m | [22m
+[32mchunk-3QMNMXCS.js[39m  [2m | [22m[2mforgot-password-component[22m[2m | [22m [36m48.06 kB[39m[2m | [22m
+[32mchunk-3D3LFEHX.js[39m  [2m | [22m[2mbilling-page-component[22m   [2m | [22m [36m39.13 kB[39m[2m | [22m
+[32mchunk-F647AAPO.js[39m  [2m | [22m[2mverify-email-component[22m   [2m | [22m [36m36.77 kB[39m[2m | [22m
+[32mchunk-DQDLUD7W.js[39m  [2m | [22m[2moauth2-callback-component[22m[2m | [22m [36m33.56 kB[39m[2m | [22m
+[32mchunk-OTENZOM5.js[39m  [2m | [22m[2m-[22m                        [2m | [22m [36m12.83 kB[39m[2m | [22m
+[32mchunk-ZM6L2VLT.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m4.37 kB[39m[2m | [22m
+[32mchunk-ZGDMUX4K.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m3.04 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.553 seconds] - 2026-05-01T14:10:49.952Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m4200[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                 [2m | [22m [36m11.67 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mchunk-KJ5QAE2J.js[39m  [2m | [22m[2mchat-layout-component[22m[2m | [22m[36m369.05 kB[39m[2m | [22m
+
+Application bundle generation complete. [18.606 seconds] - 2026-05-01T14:23:29.152Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                 [2m | [22m [36m11.67 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mchunk-P67Q3WXP.js[39m  [2m | [22m[2mchat-layout-component[22m[2m | [22m[36m384.88 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.069 seconds] - 2026-05-01T14:23:33.370Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                 [2m | [22m [36m11.67 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mchunk-YNDKALMZ.js[39m  [2m | [22m[2mchat-layout-component[22m[2m | [22m[36m390.41 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.191 seconds] - 2026-05-01T14:24:11.494Z
+
+Component update sent to client(s).
+[1m[31m[2m7:58:36 PM[22m[1m [31m[1m[vite][22m[1m[31m [31mws proxy error:[31m
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)[39m[22m
+[1m[31m[2m8:01:43 PM[22m[1m [31m[1m[vite][22m[1m[31m [31mws proxy error:[31m
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)[39m[22m
+[1m[31m[2m8:01:54 PM[22m[1m [31m[1m[vite][22m[1m[31m [31mws proxy error:[31m
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)[39m[22m
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                   [2m | [22m[36m16.43 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                     [2m | [22m[36m11.67 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mchunk-W3VAIFTN.js[39m  [2m | [22m[2mlogin-component[22m          [2m | [22m[36m72.73 kB[39m[2m | [22m
+[32mchunk-LQTFRUQG.js[39m  [2m | [22m[2mregister-component[22m       [2m | [22m[36m54.43 kB[39m[2m | [22m
+[32mchunk-OBDN7GGL.js[39m  [2m | [22m[2mforgot-password-component[22m[2m | [22m[36m49.23 kB[39m[2m | [22m
+[32mchunk-PTTU7K2M.js[39m  [2m | [22m[2mverify-email-component[22m   [2m | [22m[36m37.95 kB[39m[2m | [22m
+[32mchunk-XVN3EDJI.js[39m  [2m | [22m[2moauth2-callback-component[22m[2m | [22m[36m34.74 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.878 seconds] - 2026-05-01T14:47:01.873Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                     [2m | [22m[36m11.67 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m[1mRaw size[22m
+[32mchunk-WMKKIOBF.js[39m  [2m | [22m[2mlogin-component[22m          [2m | [22m[36m72.73 kB[39m[2m | [22m
+[32mchunk-O566A4ZZ.js[39m  [2m | [22m[2mregister-component[22m       [2m | [22m[36m54.43 kB[39m[2m | [22m
+[32mchunk-FHXPX5XN.js[39m  [2m | [22m[2mforgot-password-component[22m[2m | [22m[36m49.23 kB[39m[2m | [22m
+[32mchunk-6H74YYVV.js[39m  [2m | [22m[2mverify-email-component[22m   [2m | [22m[36m37.95 kB[39m[2m | [22m
+[32mchunk-EDCSBYEV.js[39m  [2m | [22m[2moauth2-callback-component[22m[2m | [22m[36m34.74 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.344 seconds] - 2026-05-01T14:47:18.822Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                    [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                     [2m | [22m [36m11.64 kB[39m[2m | [22m
+[32mchunk-LZCC6YJS.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m3.42 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                    [2m | [22m [1mRaw size[22m
+[32mchunk-HV6AMLF7.js[39m  [2m | [22m[2mchat-layout-component[22m    [2m | [22m[36m391.15 kB[39m[2m | [22m
+[32mchunk-7LUGUESY.js[39m  [2m | [22m[2madmin-dashboard-component[22m[2m | [22m [36m91.09 kB[39m[2m | [22m
+[32mchunk-ZQ4PVLAY.js[39m  [2m | [22m[2mlogin-component[22m          [2m | [22m [36m72.70 kB[39m[2m | [22m
+[32mchunk-TTQCROGP.js[39m  [2m | [22m[2mregister-component[22m       [2m | [22m [36m54.43 kB[39m[2m | [22m
+[32mchunk-46WPCPHW.js[39m  [2m | [22m[2mforgot-password-component[22m[2m | [22m [36m49.23 kB[39m[2m | [22m
+[32mchunk-SSOGMXIY.js[39m  [2m | [22m[2mbilling-page-component[22m   [2m | [22m [36m39.10 kB[39m[2m | [22m
+[32mchunk-VQXHTP6G.js[39m  [2m | [22m[2mverify-email-component[22m   [2m | [22m [36m37.95 kB[39m[2m | [22m
+[32mchunk-VT4KHS45.js[39m  [2m | [22m[2moauth2-callback-component[22m[2m | [22m [36m34.71 kB[39m[2m | [22m
+[32mchunk-XD2BUN4Z.js[39m  [2m | [22m[2m-[22m                        [2m | [22m [36m14.16 kB[39m[2m | [22m
+[32mchunk-HI5Y466H.js[39m  [2m | [22m[2m-[22m                        [2m | [22m  [36m4.37 kB[39m[2m | [22m
+
+Application bundle generation complete. [18.871 seconds] - 2026-05-01T15:23:50.565Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                 [2m | [22m [36m11.64 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mchunk-SKMMXRXQ.js[39m  [2m | [22m[2mchat-layout-component[22m[2m | [22m[36m391.42 kB[39m[2m | [22m
+
+Application bundle generation complete. [11.134 seconds] - 2026-05-01T15:25:37.409Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                 [2m | [22m [36m11.64 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                [2m | [22m [1mRaw size[22m
+[32mchunk-3EQAA4OD.js[39m  [2m | [22m[2mchat-layout-component[22m[2m | [22m[36m391.48 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.288 seconds] - 2026-05-01T15:25:43.833Z
+
+Page reload sent to client(s).
